@@ -1,0 +1,17 @@
+{
+  "id": "flutter",
+  "name": "Flutter",
+  "description": "Exclusions for Flutter/Dart projects: build output and tool caches.",
+  "exclude": [
+    ".dart_tool/",
+    "build/",
+    ".flutter-plugins",
+    ".flutter-plugins-dependencies",
+    ".packages",
+    "android/.gradle/",
+    "ios/Pods/",
+    ".git/",
+    ".DS_Store",
+    "*.log"
+  ]
+}

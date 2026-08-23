@@ -1,0 +1,17 @@
+{
+  "id": "nextjs",
+  "name": "Next.js",
+  "description": "Exclusions for Next.js/Node projects: dependency directories and build output.",
+  "exclude": [
+    "node_modules/",
+    ".next/",
+    "out/",
+    "dist/",
+    ".turbo/",
+    "coverage/",
+    ".vercel/",
+    ".git/",
+    ".DS_Store",
+    "*.log"
+  ]
+}

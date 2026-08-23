@@ -1,0 +1,45 @@
+{
+  "id": "vontranv1",
+  "name": "Vontran",
+  "description": "Vontran file handoff workflow",
+  "last_sequence": 5,
+  "package_dir": "C:/Users/Master/Desktop/Code/Django/vontran.app/_handoffs",
+  "sources": [
+    {
+      "id": "vb",
+      "name": "Backend",
+      "path": "C:/Users/Master/Desktop/Code/Django/vontran.app/vontran-backend",
+      "profile": "django",
+      "exclude": []
+    },
+    {
+      "id": "vwf",
+      "name": "web",
+      "path": "C:/Users/Master/Desktop/Code/Django/vontran.app/vontran-web",
+      "profile": "nextjs",
+      "exclude": []
+    },
+    {
+      "id": "vfm",
+      "name": "mobile",
+      "path": "C:/Users/Master/Desktop/Code/Django/vontran.app/vontran-mobile",
+      "profile": "flutter",
+      "exclude": []
+    },
+    {
+      "id": "br",
+      "name": "brand",
+      "path": "C:/Users/Master/Desktop/Code/Django/vontran.app/_brand",
+      "profile": "generic",
+      "exclude": []
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "bp1",
+      "name": "Buildplan",
+      "path": "C:/Users/Master/Desktop/Code/Django/vontran.app/vontran_build_plan.md",
+      "category": "context"
+    }
+  ]
+}

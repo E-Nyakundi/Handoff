@@ -1,0 +1,51 @@
+{
+  "id": "vontran",
+  "name": "Vontran",
+  "description": "Vontran workflow",
+  "last_sequence": 5,
+  "package_dir": "C:/Users/Master/Desktop/Code/Django/vontran.app/_handoffs",
+  "sources": [
+    {
+      "id": "backend",
+      "name": "Backend",
+      "path": "C:/Users/Master/Desktop/Code/Django/vontran.app/vontran-backend",
+      "profile": "django",
+      "exclude": []
+    },
+    {
+      "id": "web",
+      "name": "Web",
+      "path": "C:/Users/Master/Desktop/Code/Django/vontran.app/vontran-web",
+      "profile": "nextjs",
+      "exclude": []
+    },
+    {
+      "id": "mobile",
+      "name": "mobile",
+      "path": "C:/Users/Master/Desktop/Code/Django/vontran.app/vontran-mobile",
+      "profile": "flutter",
+      "exclude": []
+    },
+    {
+      "id": "brand",
+      "name": "brand",
+      "path": "C:/Users/Master/Desktop/Code/Django/vontran.app/_brand",
+      "profile": "generic",
+      "exclude": []
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "buildplan",
+      "name": "buildplan",
+      "path": "C:/Users/Master/Desktop/Code/Django/vontran.app/buildplan.md",
+      "category": "context"
+    },
+    {
+      "id": "claudechat",
+      "name": "claudechat",
+      "path": "C:/Users/Master/Desktop/Code/Django/vontran.app/Claude.pdf",
+      "category": "context"
+    }
+  ]
+}

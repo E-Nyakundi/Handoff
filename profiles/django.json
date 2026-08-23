@@ -1,0 +1,21 @@
+{
+  "id": "django",
+  "name": "Django",
+  "description": "Exclusions for Django/Python projects: virtual environments, caches, and compiled bytecode.",
+  "exclude": [
+    ".venv/",
+    "venv/",
+    "env/",
+    "__pycache__/",
+    "*.pyc",
+    ".pytest_cache/",
+    ".mypy_cache/",
+    ".coverage",
+    "*.sqlite3",
+    "staticfiles/",
+    "media/",
+    ".git/",
+    ".DS_Store",
+    "*.log"
+  ]
+}

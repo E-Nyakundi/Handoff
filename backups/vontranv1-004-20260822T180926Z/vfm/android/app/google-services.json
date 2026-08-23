@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "200662525861",
+    "project_id": "vontran-b5640",
+    "storage_bucket": "vontran-b5640.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:200662525861:android:e7fc5032afa52176192a4c",
+        "android_client_info": {
+          "package_name": "com.vontran.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCj9nYTu8LBwl3F8b8HQOVK179l0WlRKt0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

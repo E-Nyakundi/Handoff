@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="2048" height="2048" viewBox="0 0 2048 2048">
+  <defs>
+    <linearGradient id="leftGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#16D7C9"/>
+      <stop offset="100%" stop-color="#2879E8"/>
+    </linearGradient>
+    <linearGradient id="rightGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3279E9"/>
+      <stop offset="100%" stop-color="#6935E8"/>
+    </linearGradient>
+    <linearGradient id="bottomGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#466BE8"/>
+      <stop offset="100%" stop-color="#7430E8"/>
+    </linearGradient>
+  </defs>
+
+  <!-- White presentation background -->
+  <rect width="2048" height="2048" fill="#FFFFFF"/>
+
+  <!-- Vontran symbol: each component is independently editable -->
+  <g id="vontran-symbol">
+    <path id="v-left"
+      d="M 608 438
+         Q 600 438 594 444
+         Q 588 450 592 459
+         L 824 909
+         Q 831 923 845 923
+         Q 859 923 867 909
+         L 979 698
+         Q 985 686 979 675
+         L 754 459
+         Q 740 444 721 444
+         Z"
+      fill="url(#leftGradient)"/>
+
+    <path id="v-right"
+      d="M 1440 438
+         Q 1448 438 1454 444
+         Q 1460 450 1456 459
+         L 1224 909
+         Q 1217 923 1203 923
+         Q 1189 923 1181 909
+         L 1069 698
+         Q 1063 686 1069 675
+         L 1294 459
+         Q 1308 444 1327 444
+         Z"
+      fill="url(#rightGradient)"/>
+
+    <path id="v-bottom"
+      d="M 852 948
+         Q 856 938 868 938
+         L 1180 938
+         Q 1192 938 1196 948
+         L 1090 1142
+         Q 1080 1160 1064 1160
+         L 984 1160
+         Q 968 1160 958 1142
+         Z"
+      fill="url(#bottomGradient)"/>
+  </g>
+
+  <!-- Wordmark kept as editable vector text -->
+  <g id="vontran-wordmark">
+    <text x="1024" y="1430"
+      text-anchor="middle"
+      font-family="Satoshi, Avenir Next, Helvetica Neue, Arial, sans-serif"
+      font-size="190"
+      font-weight="600"
+      letter-spacing="1"
+      fill="#101C33">vontran</text>
+  </g>
+</svg>

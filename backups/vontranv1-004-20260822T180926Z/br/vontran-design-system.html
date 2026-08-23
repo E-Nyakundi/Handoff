@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vontran — Design System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,600,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* ============================================================
+       VONTRAN DESIGN TOKENS
+       Two intentionally separate color systems (see build plan §1):
+       - Brand gradient: reserved for logo/icon/hero surfaces only
+       - UI palette: flat tokens for all product interface chrome
+       ============================================================ */
+
+    /* Canonical flat palette — LOCKED, do not alter these five hexes */
+    --v-night:   #0B0F14;
+    --v-slate:   #151E23;
+    --v-teal:    #00D4C8;
+    --v-violet:  #6C5CFF;
+    --v-mint:    #7CFFD6;
+
+    /* Logo gradient — reserved for brand-mark surfaces ONLY. Never
+       used in product UI chrome per the §1 resolution. */
+    --v-grad-left-a:   #16D7C9;
+    --v-grad-left-b:   #2879E8;
+    --v-grad-right-a:  #3279E9;
+    --v-grad-right-b:  #6935E8;
+    --v-grad-bottom-a: #466BE8;
+    --v-grad-bottom-b: #7430E8;
+
+    /* Elevation — derived from Night/Slate, extended to a working scale.
+       Vontran is dark-mode-first (confirmed by every brand asset). */
+    --surface-0: var(--v-night);   /* page canvas */
+    --surface-1: var(--v-slate);   /* card / raised panel */
+    --surface-2: #1C2730;          /* popover, modal, elevated-above-card */
+    --surface-3: #232F39;          /* hover state on surface-2 */
+
+    /* Text hierarchy — neutral, never colored, never the brand gradient */
+    --text-primary:   #F4F7F9;
+    --text-secondary: #A9B4BC;
+    --text-muted:     #828C93; /* tuned to clear 4.5:1 on surface-1 at 12px caption size */
+    --text-disabled:  #454E56;
+
+    /* Borders */
+    --border:          rgba(244, 247, 249, 0.08);
+    --border-strong:   rgba(244, 247, 249, 0.14);
+    --border-stronger: rgba(244, 247, 249, 0.22);
+
+    /* Signal roles — trend polarity, never a rating. Only two states
+       exist: positive-trend and negative-trend. There is no "neutral
+       warning" amber here on purpose — Vontran doesn't editorialize
+       partial progress as a warning state, only as a plain number. */
+    --signal-positive:      var(--v-mint);
+    --signal-positive-bg:   rgba(124, 255, 214, 0.09);
+    --signal-negative:      #FF8A80;
+    --signal-negative-bg:   rgba(255, 138, 128, 0.09);
+
+    /* Accent — used sparingly for links, focus rings, active nav state */
+    --accent:      var(--v-teal);
+    --accent-bg:   rgba(0, 212, 200, 0.10);
+    --accent-2:    var(--v-violet);
+    --accent-2-bg: rgba(108, 92, 255, 0.10);
+
+    /* Typography */
+    --font-sans: 'Satoshi', -apple-system, 'Helvetica Neue', Arial, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+    /* Type scale — 8 steps, named by role not size, so components
+       reference "display" / "signal-value" etc rather than a raw px
+       that has to be hunted down and changed everywhere later */
+    --text-display:  2.5rem;   /* 40px — page-level hero numbers only */
+    --text-title:    1.5rem;   /* 24px — section headers */
+    --text-heading:  1.125rem; /* 18px — card titles */
+    --text-body:     0.9375rem;/* 15px — default body */
+    --text-signal:   1.75rem;  /* 28px — the number on a signal tile */
+    --text-label:    0.8125rem;/* 13px — eyebrows, field labels */
+    --text-caption:  0.75rem;  /* 12px — deltas, timestamps, hints */
+    --text-micro:    0.6875rem;/* 11px — floor. never go smaller */
+
+    /* Spacing — 8px base unit */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 24px;
+    --space-6: 32px;
+    --space-7: 48px;
+    --space-8: 64px;
+
+    /* Radius — cards read as calm instruments, not playful/rounded */
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --radius-full: 999px;
+
+    /* Motion — quiet by default; nothing bounces, nothing celebrates */
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --dur-fast: 120ms;
+    --dur-base: 200ms;
+    --dur-slow: 400ms;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--surface-0);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: 1.6;
+    padding: var(--space-7) var(--space-6) var(--space-8);
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  /* ============================================================
+     DOC CHROME (not part of the shipped design system — this is
+     the reference page's own scaffolding)
+     ============================================================ */
+
+  .doc-section { margin-bottom: var(--space-8); }
+  .doc-section:last-child { margin-bottom: 0; }
+
+  .doc-kicker {
+    font-size: var(--text-label);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: var(--space-2);
+  }
+
+  .doc-title {
+    font-size: var(--text-title);
+    font-weight: 600;
+    margin-bottom: var(--space-2);
+  }
+
+  .doc-desc {
+    font-size: var(--text-body);
+    color: var(--text-secondary);
+    max-width: 640px;
+    margin-bottom: var(--space-5);
+  }
+
+  .doc-grid {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .swatch-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: var(--space-3);
+  }
+
+  .swatch {
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .swatch-color { height: 72px; }
+
+  .swatch-label {
+    background: var(--surface-1);
+    padding: var(--space-3);
+  }
+
+  .swatch-name {
+    font-size: var(--text-label);
+    font-weight: 600;
+  }
+
+  .swatch-hex {
+    font-family: var(--font-mono);
+    font-size: var(--text-caption);
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .type-row {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-5);
+    padding: var(--space-4) 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .type-row:last-child { border-bottom: none; }
+
+  .type-meta {
+    width: 160px;
+    flex-shrink: 0;
+    font-size: var(--text-caption);
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: var(--space-6) 0;
+  }
+
+  /* ============================================================
+     SHIPPED COMPONENTS — these ARE the design system
+     ============================================================ */
+
+  /* Signal tile — the signature component. Sparkline is a single
+     hairline stroke, no fill, no dots, no gradient. */
+  .signal-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: var(--space-3);
+  }
+
+  .signal-tile {
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-4) var(--space-4) var(--space-3);
+    transition: border-color var(--dur-base) var(--ease-out);
+  }
+
+  .signal-tile:hover {
+    border-color: var(--border-strong);
+  }
+
+  .signal-label {
+    font-size: var(--text-label);
+    color: var(--text-secondary);
+    font-weight: 500;
+    margin-bottom: var(--space-2);
+  }
+
+  .signal-value {
+    font-family: var(--font-mono);
+    font-size: var(--text-signal);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+    margin-bottom: var(--space-1);
+  }
+
+  .signal-delta {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: var(--text-caption);
+    font-weight: 500;
+  }
+
+  .signal-delta.positive { color: var(--signal-positive); }
+  .signal-delta.negative { color: var(--signal-negative); }
+  .signal-delta.neutral  { color: var(--text-muted); }
+
+  .signal-sparkline {
+    margin-top: var(--space-3);
+    height: 28px;
+  }
+
+  .signal-sparkline svg { display: block; width: 100%; height: 100%; }
+
+  /* Progress bar — used for objective/routine completion. Flat fill,
+     no gradient, no glow. Represents demonstrated activity only. */
+  .progress-row {
+    margin-bottom: var(--space-4);
+  }
+
+  .progress-row:last-child { margin-bottom: 0; }
+
+  .progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: var(--space-2);
+  }
+
+  .progress-name {
+    font-size: var(--text-body);
+    font-weight: 500;
+  }
+
+  .progress-pct {
+    font-family: var(--font-mono);
+    font-size: var(--text-caption);
+    color: var(--text-secondary);
+  }
+
+  .progress-track {
+    height: 6px;
+    background: var(--surface-2);
+    border-radius: var(--radius-full);
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: var(--radius-full);
+    background: var(--v-teal);
+    transition: width var(--dur-slow) var(--ease-out);
+  }
+
+  .progress-fill.violet { background: var(--v-violet); }
+  .progress-fill.behind { background: var(--text-muted); }
+
+  /* Focus list item */
+  .focus-card {
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-4);
+  }
+
+  .focus-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .focus-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .focus-item:first-child { padding-top: 0; }
+
+  .focus-check {
+    width: 18px;
+    height: 18px;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border-stronger);
+    flex-shrink: 0;
+  }
+
+  .focus-check.done {
+    background: var(--v-teal);
+    border-color: var(--v-teal);
+    position: relative;
+  }
+
+  .focus-check.done::after {
+    content: '';
+    position: absolute;
+    top: 4px; left: 3px;
+    width: 9px; height: 5px;
+    border-left: 1.5px solid var(--v-night);
+    border-bottom: 1.5px solid var(--v-night);
+    transform: rotate(-45deg);
+  }
+
+  .focus-text {
+    flex: 1;
+    font-size: var(--text-body);
+  }
+
+  .focus-text.done {
+    color: var(--text-muted);
+    text-decoration: line-through;
+    text-decoration-color: var(--text-disabled);
+  }
+
+  .focus-meta {
+    font-family: var(--font-mono);
+    font-size: var(--text-caption);
+    color: var(--text-muted);
+  }
+
+  /* Badge / pill — status labels only, never decorative */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: var(--text-caption);
+    font-weight: 500;
+    padding: 3px 9px;
+    border-radius: var(--radius-full);
+  }
+
+  .badge.accent  { background: var(--accent-bg); color: var(--v-teal); }
+  .badge.violet  { background: var(--accent-2-bg); color: var(--v-violet); }
+  .badge.muted   { background: var(--surface-2); color: var(--text-secondary); }
+
+  /* Buttons */
+  .btn {
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    font-weight: 500;
+    padding: 10px 18px;
+    border-radius: var(--radius-md);
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all var(--dur-fast) var(--ease-out);
+  }
+
+  .btn-primary {
+    background: var(--v-teal);
+    color: var(--v-night);
+  }
+
+  .btn-primary:hover { background: #1DDECF; }
+
+  .btn-secondary {
+    background: transparent;
+    border-color: var(--border-strong);
+    color: var(--text-primary);
+  }
+
+  .btn-secondary:hover { border-color: var(--border-stronger); background: var(--surface-2); }
+
+  /* Brand-mark zone — the ONE place the gradient is allowed */
+  .brand-zone {
+    background: var(--v-night);
+    border-radius: var(--radius-lg);
+    padding: var(--space-6);
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    border: 1px solid var(--border);
+  }
+
+  .brand-mark-demo { width: 56px; height: 56px; flex-shrink: 0; }
+
+  .command-center-demo {
+    background: var(--surface-0);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-6);
+  }
+
+  .cc-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--space-5);
+  }
+
+  .cc-greeting {
+    font-size: var(--text-title);
+    font-weight: 600;
+  }
+
+  .cc-subgreeting {
+    font-size: var(--text-caption);
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  code.inline {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    background: var(--surface-2);
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: var(--v-mint);
+  }
+
+  .rule-box {
+    background: var(--surface-1);
+    border-left: 2px solid var(--v-teal);
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    padding: var(--space-4) var(--space-5);
+    font-size: var(--text-body);
+    color: var(--text-secondary);
+  }
+
+  .rule-box strong { color: var(--text-primary); }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-5);
+  }
+
+  @media (max-width: 720px) {
+    .two-col { grid-template-columns: 1fr; }
+    body { padding: var(--space-5) var(--space-4) var(--space-7); }
+  }
+</style>
+</head>
+<body>
+
+  <div class="doc-section">
+    <div class="doc-kicker">Vontran — Phase 2</div>
+    <h1 style="font-size: 2.25rem; font-weight: 700; letter-spacing: -0.02em; margin-bottom: var(--space-2);">Design system</h1>
+    <p class="doc-desc" style="max-width: 720px; font-size: 1rem;">
+      Token reference and component language for the Personal Operating System.
+      Dark-mode-first, calm by default, trend-driven never rating-driven —
+      per the gamification philosophy locked in the build plan.
+    </p>
+  </div>
+
+  <!-- ============ BRAND ZONE ============ -->
+  <div class="doc-section">
+    <div class="doc-kicker">01 · Brand vs. product color</div>
+    <div class="doc-title">Two systems, never mixed</div>
+    <p class="doc-desc">
+      The logo gradient is reserved for brand-mark surfaces only. Product UI never
+      uses it — see the resolved decision in the build plan §1.
+    </p>
+
+    <div class="brand-zone">
+      <svg class="brand-mark-demo" viewBox="0 0 2048 2048" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="gLeft" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#16D7C9"/><stop offset="100%" stop-color="#2879E8"/>
+          </linearGradient>
+          <linearGradient id="gRight" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#3279E9"/><stop offset="100%" stop-color="#6935E8"/>
+          </linearGradient>
+          <linearGradient id="gBottom" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#466BE8"/><stop offset="100%" stop-color="#7430E8"/>
+          </linearGradient>
+        </defs>
+        <path d="M 608 438 Q 600 438 594 444 Q 588 450 592 459 L 824 909 Q 831 923 845 923 Q 859 923 867 909 L 979 698 Q 985 686 979 675 L 754 459 Q 740 444 721 444 Z" fill="url(#gLeft)"/>
+        <path d="M 1440 438 Q 1448 438 1454 444 Q 1460 450 1456 459 L 1224 909 Q 1217 923 1203 923 Q 1189 923 1181 909 L 1069 698 Q 1063 686 1069 675 L 1294 459 Q 1308 444 1327 444 Z" fill="url(#gRight)"/>
+        <path d="M 852 948 Q 856 938 868 938 L 1180 938 Q 1192 938 1196 948 L 1090 1142 Q 1080 1160 1064 1160 L 984 1160 Q 968 1160 958 1142 Z" fill="url(#gBottom)"/>
+      </svg>
+      <div>
+        <div style="font-weight: 600; margin-bottom: 4px;">Brand mark territory</div>
+        <div style="color: var(--text-secondary); font-size: var(--text-caption);">Logo · app icon · splash · marketing surfaces only. Gradient stops locked — never edited, never reused in UI chrome.</div>
+      </div>
+    </div>
+
+    <div style="height: var(--space-4)"></div>
+
+    <div class="swatch-row">
+      <div class="swatch">
+        <div class="swatch-color" style="background: var(--v-night)"></div>
+        <div class="swatch-label"><div class="swatch-name">Night</div><div class="swatch-hex">#0B0F14</div></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-color" style="background: var(--v-slate)"></div>
+        <div class="swatch-label"><div class="swatch-name">Slate</div><div class="swatch-hex">#151E23</div></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-color" style="background: var(--v-teal)"></div>
+        <div class="swatch-label"><div class="swatch-name">Teal</div><div class="swatch-hex">#00D4C8</div></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-color" style="background: var(--v-violet)"></div>
+        <div class="swatch-label"><div class="swatch-name">Violet</div><div class="swatch-hex">#6C5CFF</div></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-color" style="background: var(--v-mint)"></div>
+        <div class="swatch-label"><div class="swatch-name">Mint</div><div class="swatch-hex">#7CFFD6</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ============ EXTENDED SURFACE SCALE ============ -->
+  <div class="doc-section">
+    <div class="doc-kicker">02 · Surfaces &amp; elevation</div>
+    <div class="doc-title">Extended from the two locked tokens</div>
+    <p class="doc-desc">
+      Night and Slate were locked as two points. Phase 2 extends them into a working
+      4-step elevation scale so cards, popovers, and hover states have somewhere to live.
+    </p>
+    <div class="swatch-row">
+      <div class="swatch">
+        <div class="swatch-color" style="background: var(--surface-0); border-bottom: 1px solid var(--border)"></div>
+        <div class="swatch-label"><div class="swatch-name">surface-0</div><div class="swatch-hex">Page canvas</div></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-color" style="background: var(--surface-1)"></div>
+        <div class="swatch-label"><div class="swatch-name">surface-1</div><div class="swatch-hex">Card / panel</div></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-color" style="background: var(--surface-2)"></div>
+        <div class="swatch-label"><div class="swatch-name">surface-2</div><div class="swatch-hex">Popover / modal</div></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-color" style="background: var(--surface-3)"></div>
+        <div class="swatch-label"><div class="swatch-name">surface-3</div><div class="swatch-hex">Hover state</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ============ TYPOGRAPHY ============ -->
+  <div class="doc-section">
+    <div class="doc-kicker">03 · Typography</div>
+    <div class="doc-title">Satoshi throughout, JetBrains Mono for numbers</div>
+    <p class="doc-desc">
+      Satoshi is locked for the wordmark — Phase 2 extends it to the whole interface
+      rather than introducing a second brand-unrelated face. A monospace is reserved
+      for one job only: signal values and data figures, so numbers read as
+      instrument-panel data rather than marketing copy. It's never used for prose.
+    </p>
+
+    <div class="type-row">
+      <div class="type-meta">display / 40px / 600</div>
+      <div style="font-size: var(--text-display); font-weight: 600; letter-spacing: -0.02em;">Vontran</div>
+    </div>
+    <div class="type-row">
+      <div class="type-meta">title / 24px / 600</div>
+      <div style="font-size: var(--text-title); font-weight: 600;">Good morning, Lewis</div>
+    </div>
+    <div class="type-row">
+      <div class="type-meta">heading / 18px / 600</div>
+      <div style="font-size: var(--text-heading); font-weight: 600;">System signals</div>
+    </div>
+    <div class="type-row">
+      <div class="type-meta">body / 15px / 400</div>
+      <div style="font-size: var(--text-body);">Vontran unifies the essential parts of your life into one coherent system.</div>
+    </div>
+    <div class="type-row">
+      <div class="type-meta">signal (mono) / 28px / 600</div>
+      <div style="font-family: var(--font-mono); font-size: var(--text-signal); font-weight: 600;">86%</div>
+    </div>
+    <div class="type-row">
+      <div class="type-meta">label / 13px / 500</div>
+      <div style="font-size: var(--text-label); font-weight: 500; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.04em;">Consistency</div>
+    </div>
+    <div class="type-row">
+      <div class="type-meta">caption (mono) / 12px / 400</div>
+      <div style="font-family: var(--font-mono); font-size: var(--text-caption); color: var(--text-muted);">+43% vs last 7 days</div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ============ SIGNATURE: SIGNAL TILES ============ -->
+  <div class="doc-section">
+    <div class="doc-kicker">04 · Signature component</div>
+    <div class="doc-title">Signal tiles — the one recurring device</div>
+    <p class="doc-desc">
+      The gamification philosophy demands trends over judgments, so the signature
+      element is a hairline sparkline: single stroke, no fill, no dots, no gradient.
+      It shows shape and direction only — never a precise reconstructable value,
+      which keeps focus on the trend rather than inviting over-analysis of noise.
+      Rendered live from the actual seeded values verified against
+      <code class="inline">/api/v1/accounts/signals/</code> in Phase 1.
+    </p>
+
+    <div class="signal-grid">
+      <div class="signal-tile">
+        <div class="signal-label">Movement</div>
+        <div class="signal-value">7</div>
+        <div class="signal-delta positive">
+          <svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 7L5 3L8 7" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          +100% vs last 7 days
+        </div>
+        <div class="signal-sparkline">
+          <svg viewBox="0 0 200 28" preserveAspectRatio="none">
+            <polyline points="0,22 30,20 60,18 90,16 120,10 150,6 180,3 200,2" fill="none" stroke="var(--v-mint)" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="signal-tile">
+        <div class="signal-label">Consistency</div>
+        <div class="signal-value">86%</div>
+        <div class="signal-delta positive">
+          <svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 7L5 3L8 7" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          +43% vs last 7 days
+        </div>
+        <div class="signal-sparkline">
+          <svg viewBox="0 0 200 28" preserveAspectRatio="none">
+            <polyline points="0,20 30,19 60,15 90,17 120,9 150,8 180,4 200,3" fill="none" stroke="var(--v-mint)" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="signal-tile">
+        <div class="signal-label">Focus time</div>
+        <div class="signal-value">80%</div>
+        <div class="signal-delta positive">
+          <svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 7L5 3L8 7" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          +40% vs yesterday
+        </div>
+        <div class="signal-sparkline">
+          <svg viewBox="0 0 200 28" preserveAspectRatio="none">
+            <polyline points="0,16 40,18 80,20 120,14 160,8 200,4" fill="none" stroke="var(--v-mint)" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="signal-tile">
+        <div class="signal-label">Financial health</div>
+        <div class="signal-value">34%</div>
+        <div class="signal-delta neutral">No deposit momentum data</div>
+        <div class="signal-sparkline">
+          <svg viewBox="0 0 200 28" preserveAspectRatio="none">
+            <polyline points="0,14 200,14" fill="none" stroke="var(--text-disabled)" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="1 5"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ============ PROGRESS + FOCUS LIST ============ -->
+  <div class="doc-section">
+    <div class="doc-kicker">05 · Objective &amp; routine progress</div>
+    <div class="doc-title">Flat fills, demonstrated activity only</div>
+    <p class="doc-desc">
+      No gradient fills, no glow, no celebratory color on completion — per the
+      visual-exclusions rule. Progress represents what happened, not a performance score.
+    </p>
+
+    <div class="two-col">
+      <div class="focus-card">
+        <div class="progress-row">
+          <div class="progress-header">
+            <span class="progress-name">Launch Vontran</span>
+            <span class="progress-pct">75%</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width: 75%"></div></div>
+        </div>
+        <div class="progress-row">
+          <div class="progress-header">
+            <span class="progress-name">Financial freedom</span>
+            <span class="progress-pct">60%</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill violet" style="width: 60%"></div></div>
+        </div>
+        <div class="progress-row">
+          <div class="progress-header">
+            <span class="progress-name">Morning routine</span>
+            <span class="progress-pct">83%</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width: 83%"></div></div>
+        </div>
+        <div class="progress-row">
+          <div class="progress-header">
+            <span class="progress-name">Strength training</span>
+            <span class="progress-pct">behind</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill behind" style="width: 32%"></div></div>
+        </div>
+      </div>
+
+      <div class="focus-card">
+        <div class="focus-item">
+          <div class="focus-check done"></div>
+          <div class="focus-text done">Morning workout</div>
+          <div class="focus-meta">7:00</div>
+        </div>
+        <div class="focus-item">
+          <div class="focus-check done"></div>
+          <div class="focus-text done">Review PR queue</div>
+          <div class="focus-meta">9:30</div>
+        </div>
+        <div class="focus-item">
+          <div class="focus-check"></div>
+          <div class="focus-text">Product roadmap review</div>
+          <div class="focus-meta">14:00</div>
+        </div>
+        <div class="focus-item">
+          <div class="focus-check"></div>
+          <div class="focus-text">Design deep work</div>
+          <div class="focus-meta">16:00</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ============ BADGES + BUTTONS ============ -->
+  <div class="doc-section">
+    <div class="doc-kicker">06 · Controls</div>
+    <div class="doc-title">Badges &amp; buttons</div>
+    <p class="doc-desc">Restrained by default. Accent color used for status, never decoration.</p>
+
+    <div style="display: flex; gap: var(--space-2); margin-bottom: var(--space-5); flex-wrap: wrap;">
+      <span class="badge accent">On track</span>
+      <span class="badge violet">Health</span>
+      <span class="badge muted">No timeline set</span>
+    </div>
+
+    <div style="display: flex; gap: var(--space-3);">
+      <button class="btn btn-primary">Log today's routine</button>
+      <button class="btn btn-secondary">View all objectives</button>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ============ APPLIED: COMMAND CENTER ============ -->
+  <div class="doc-section">
+    <div class="doc-kicker">07 · Applied</div>
+    <div class="doc-title">Command Center, assembled</div>
+    <p class="doc-desc">Every token and component above, composed into the actual anchor screen from Phase 4.</p>
+
+    <div class="command-center-demo">
+      <div class="cc-header">
+        <div>
+          <div class="cc-greeting">Good morning, Lewis</div>
+          <div class="cc-subgreeting">Here's your system overview — Wed, Aug 20</div>
+        </div>
+        <button class="btn btn-secondary" style="padding: 8px 14px; font-size: var(--text-caption);">Today ▾</button>
+      </div>
+
+      <div class="signal-grid" style="margin-bottom: var(--space-5);">
+        <div class="signal-tile">
+          <div class="signal-label">Movement</div>
+          <div class="signal-value">7</div>
+          <div class="signal-delta positive">+100% vs last 7 days</div>
+        </div>
+        <div class="signal-tile">
+          <div class="signal-label">Consistency</div>
+          <div class="signal-value">86%</div>
+          <div class="signal-delta positive">+43% vs last 7 days</div>
+        </div>
+        <div class="signal-tile">
+          <div class="signal-label">Focus time</div>
+          <div class="signal-value">80%</div>
+          <div class="signal-delta positive">+40% vs yesterday</div>
+        </div>
+        <div class="signal-tile">
+          <div class="signal-label">Financial health</div>
+          <div class="signal-value">34%</div>
+          <div class="signal-delta neutral">No goals momentum yet</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="focus-card">
+          <div style="font-size: var(--text-heading); font-weight: 600; margin-bottom: var(--space-3);">Focus areas</div>
+          <div class="progress-row">
+            <div class="progress-header"><span class="progress-name">Launch Vontran</span><span class="progress-pct">75%</span></div>
+            <div class="progress-track"><div class="progress-fill" style="width: 75%"></div></div>
+          </div>
+          <div class="progress-row">
+            <div class="progress-header"><span class="progress-name">Morning routine</span><span class="progress-pct">83%</span></div>
+            <div class="progress-track"><div class="progress-fill" style="width: 83%"></div></div>
+          </div>
+        </div>
+        <div class="focus-card">
+          <div style="font-size: var(--text-heading); font-weight: 600; margin-bottom: var(--space-3);">Up next</div>
+          <div class="focus-item">
+            <div class="focus-check"></div>
+            <div class="focus-text">Product roadmap review</div>
+            <div class="focus-meta">9:00</div>
+          </div>
+          <div class="focus-item">
+            <div class="focus-check"></div>
+            <div class="focus-text">Strength training</div>
+            <div class="focus-meta">12:00</div>
+          </div>
+          <div class="focus-item">
+            <div class="focus-check"></div>
+            <div class="focus-text">Design deep work</div>
+            <div class="focus-meta">14:00</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ============ RULES ============ -->
+  <div class="doc-section">
+    <div class="doc-kicker">08 · Rules that hold this together</div>
+    <div class="doc-grid" style="gap: var(--space-3);">
+      <div class="rule-box"><strong>Gradient discipline.</strong> The logo gradient never appears in product UI. If a surface needs a gradient accent later, derive a new named token from the flat palette instead of reusing the logo's stops.</div>
+      <div class="rule-box"><strong>No rating colors.</strong> There is no red/amber/green judgment scale anywhere. Signal deltas are positive (mint), negative (soft coral), or neutral (muted gray) — trend direction only, never a performance verdict.</div>
+      <div class="rule-box"><strong>Mono is for numbers only.</strong> JetBrains Mono never appears in prose, labels, or button text — only signal values, percentages, and timestamps.</div>
+      <div class="rule-box"><strong>Flat fills only.</strong> No gradients, glows, or celebratory colors on progress bars or completion states. Progress shows what happened, not how well you did.</div>
+      <div class="rule-box"><strong>One accent per view.</strong> Teal carries primary actions and positive trends. Violet is reserved for a secondary category distinction (seen above in progress bars) — never both competing for attention in the same component.</div>
+    </div>
+  </div>
+
+</body>
+</html>

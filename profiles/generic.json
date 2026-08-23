@@ -1,0 +1,15 @@
+{
+  "id": "generic",
+  "name": "Generic",
+  "description": "Conservative baseline profile for any project type. Excludes common temporary/generated files without assuming a specific technology stack.",
+  "exclude": [
+    ".git/",
+    ".DS_Store",
+    "Thumbs.db",
+    "*.log",
+    "*.tmp",
+    "*.bak",
+    ".env",
+    ".env.local"
+  ]
+}
